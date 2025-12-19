@@ -15,6 +15,8 @@ import java.util.Date;
 
 @Entity
 @Table(name = "commandes")
+@NoArgsConstructor
+
 @Data
 public class Commande {
 
@@ -42,7 +44,12 @@ public class Commande {
         private User client;
 
         // Constructors
-
+        public Commande(String commandeNumber, String description, LocalDateTime creationDate, BigDecimal totalAmount) {
+                this.commandeNumber = commandeNumber;
+                this.description = description;
+                this.creationDate = creationDate;
+                this.totalAmount = totalAmount;
+        }
 
         // Getters and Setters
 
