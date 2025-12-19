@@ -27,12 +27,12 @@ public class CommandeController {
 
         // Fixed: Hardcoded password
         @PostMapping("/create")
-        public ResponseEntity<String> createCommande(@RequestParam String userId, @RequestParam String adminPassword) {
-            if ("admin123".equals(adminPassword)) {
-                String result = commandeService.createCommande(userId);
-                return ResponseEntity.ok(result);
+        public ResponseEntity<String> createCommande(@RequestParam String userId) {
+            if (userId == null || userId.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body("User ID cannot be empty");
             }
-            return ResponseEntity.status(403).body("Access denied");
+            String result = commandeService.createCommande(userId);
+            return ResponseEntity.ok(result);
         }
 
         // Fixed: Unused method parameter

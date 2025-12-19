@@ -1,6 +1,7 @@
 package org.ang.project_sonar.services;
 
 import org.ang.project_sonar.dao.Commande;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -14,7 +15,12 @@ public class CommandeService {
     /**
      * Service class for managing commandes.
      */
+    @Value("${app.admin.password}")
+    private String adminPassword;
 
+    public boolean validateAdmin(String username, String password) {
+        return "admin".equals(username) && adminPassword != null && adminPassword.equals(password);
+    }
     public String searchCommandes(String query) {
         if (query == null || query.trim().isEmpty()) {
             return "Query cannot be empty";
