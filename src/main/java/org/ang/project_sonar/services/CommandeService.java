@@ -6,18 +6,28 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-
+/**
+ * Service class for managing commandes.
+ */
 @Service
 public class CommandeService {
+    /**
+     * Service class for managing commandes.
+     */
 
-        public String searchCommandes(String query) {
-            if (query == null || query.trim().isEmpty()) {
-                return "Query cannot be empty";
-            }
-            String sanitizedQuery = query.replaceAll("[^a-zA-Z0-9\\s]", "");
-            String sql = "SELECT * FROM commandes WHERE description LIKE '%" + sanitizedQuery + "%'";
-            return "Query: " + sql;
+    public String searchCommandes(String query) {
+        if (query == null || query.trim().isEmpty()) {
+            return "Query cannot be empty";
         }
+        // Simulate prepared statement
+        String sanitizedQuery = query.replaceAll("[^a-zA-Z0-9\\s]", "");
+        String sql = "SELECT * FROM commandes WHERE description LIKE ?";
+        return "Query: " + sql + " with parameter: " + sanitizedQuery;
+    }
+    /**
+     * Gets all commandes.
+     * @return A list of all commandes
+     */
 
         public List<Commande> getAllCommandes() {
             List<Commande> commandes = new ArrayList<>();
@@ -33,32 +43,33 @@ public class CommandeService {
             return "Status: active";
         }
 
-        public String processCommande(String action, String data) {
-            if (action == null) {
-                return "No action specified";
-            }
-            switch (action.toLowerCase()) {
-                case "create":
-                    if (data != null && data.length() > 10) {
-                        if (data.contains("premium")) {
-                            return "Premium commande created";
-                        } else {
-                            return "Commande created";
-                        }
+    public String processCommande(String action, String data) {
+        if (action == null) {
+            return "No action specified";
+        }
+        switch (action.toLowerCase()) {
+            case "create":
+                if (data != null && data.length() > 10) {
+                    if (data.contains("premium")) {
+                        return "Premium commande created";
                     } else {
-                        return "Data too short";
+                        return "Commande created";
                     }
-                case "update":
-                    if (data != null) {
-                        return "Commande updated";
-                    } else {
-                        return "No data for update";
-                    }
-                case "delete":
-                    return "Commande deleted";
-                default:
-                    return "Unknown action";
-            }
+                } else {
+                    return "Data too short";
+                }
+            case "update":
+                if (data != null) {
+                    return "Commande updated";
+                } else {
+                    return "No data for update";
+                }
+            case "delete":
+                return "Commande deleted";
+            default:
+                return "Unknown action";
+        }
+
         }
 
         public String createCommande(String userId) {
