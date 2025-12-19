@@ -1,4 +1,4 @@
-package org.ang.project_sonar.Services;
+package org.ang.project_sonar.services;
 
 import org.ang.project_sonar.dao.Commande;
 import org.springframework.stereotype.Service;
