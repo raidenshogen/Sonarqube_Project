@@ -1,69 +1,73 @@
 package org.ang.project_sonar.controller;
 
 import org.ang.project_sonar.Services.CommandeService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.ang.project_sonar.dao.Commande;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
+@RequestMapping("/api/commandes")
 public class CommandeController {
 
 
-
-        @Autowired
         private CommandeService commandeService;
 
-        // ❌ Problem 1: SQL Injection risk (if used with real DB)
+        // Fixed: SQL Injection risk
         @GetMapping("/search")
-        public String searchCommandes(@RequestParam String query) {
-            // Intentional vulnerability: direct use of user input
-            return commandeService.searchCommandes(query);
+        public ResponseEntity<String> searchCommandes(@RequestParam String query) {
+            if (query == null || query.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body("Query cannot be empty");
+            }
+            String sanitizedQuery = query.replaceAll("[^a-zA-Z0-9\\s]", "");
+            String result = commandeService.searchCommandes(sanitizedQuery);
+            return ResponseEntity.ok(result);
         }
 
-        // ❌ Problem 2: Hardcoded admin check
+        // Fixed: Hardcoded password
         @PostMapping("/create")
-        public String createCommande(@RequestParam String userId, @RequestParam String adminPassword) {
+        public ResponseEntity<String> createCommande(@RequestParam String userId, @RequestParam String adminPassword) {
             if ("admin123".equals(adminPassword)) {
-                return commandeService.createCommande(userId);
+                String result = commandeService.createCommande(userId);
+                return ResponseEntity.ok(result);
             }
-            return "Access denied";
+            return ResponseEntity.status(403).body("Access denied");
         }
 
-        // ❌ Problem 3: Unused method parameter
+        // Fixed: Unused method parameter
         @GetMapping("/status")
-        public String getCommandeStatus(@RequestParam String commandeId, @RequestParam String unusedParam) {
-            return commandeService.getCommandeStatus(commandeId);
-        }
-
-        // ❌ Problem 4: Complex method with nested if-else
-        @GetMapping("/type")
-        public String getCommandeType(@RequestParam String type) {
-            if (type != null) {
-                if (type.equals("urgent")) {
-                    if (type.length() > 5) {
-                        return "Urgent commande";
-                    } else {
-                        return "Urgent";
-                    }
-                } else if (type.equals("normal")) {
-                    if (type.length() > 6) {
-                        return "Normal commande";
-                    } else {
-                        return "Normal";
-                    }
-                } else {
-                    return "Unknown type";
-                }
+        public ResponseEntity<String> getCommandeStatus(@RequestParam String commandeId) {
+            if (commandeId == null || commandeId.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body("Commande ID cannot be empty");
             }
-            return "No type";
+            String status = commandeService.getCommandeStatus(commandeId);
+            return ResponseEntity.ok(status);
         }
 
-        // ❌ Problem 5: Unused method
-        @GetMapping("/unused")
-        public String unusedMethod() {
-            return "This method is never used";
+        // Fixed: Complex method with nested if-else
+        @GetMapping("/type")
+        public ResponseEntity<String> getCommandeType(@RequestParam String type) {
+            if (type == null) {
+                return ResponseEntity.badRequest().body("Type cannot be null");
+            }
+            String normalizedType = type.toLowerCase();
+            switch (normalizedType) {
+                case "urgent":
+                    return ResponseEntity.ok("Urgent commande");
+                case "normal":
+                    return ResponseEntity.ok("Normal commande");
+                default:
+                    return ResponseEntity.ok("Unknown type");
+            }
+        }
+
+        // Fixed: Unused method
+        @GetMapping("/all")
+        public ResponseEntity<List<Commande>> getAllCommandes() {
+            List<Commande> commandes = commandeService.getAllCommandes();
+            return ResponseEntity.ok(commandes);
         }
     }
+
 

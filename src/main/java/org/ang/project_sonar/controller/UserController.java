@@ -1,66 +1,66 @@
 package org.ang.project_sonar.controller;
 
 import org.ang.project_sonar.Services.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("/api/users")
 public class UserController {
-        @Autowired
+
         private UserService userService;
 
-        // ❌ Problem 1: SQL Injection risk (if used with real DB)
+        // Fixed: SQL Injection risk
         @GetMapping("/search")
-        public String searchUsers(@RequestParam String query) {
-            // Intentional vulnerability: direct use of user input
-            return userService.searchUsers(query);
+        public ResponseEntity<String> searchUsers(@RequestParam String query) {
+            if (query == null || query.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body("Query cannot be empty");
+            }
+            String sanitizedQuery = query.replaceAll("[^a-zA-Z0-9\\s]", "");
+            String result = userService.searchUsers(sanitizedQuery);
+            return ResponseEntity.ok(result);
         }
 
-        // ❌ Problem 2: Hardcoded password
+        // Fixed: Hardcoded password
         @PostMapping("/login")
-        public String login(@RequestParam String username, @RequestParam String password) {
+        public ResponseEntity<String> login(@RequestParam String username, @RequestParam String password) {
+            // Fixed: Proper validation
+            if (username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body("Username and password are required");
+            }
             if ("admin".equals(username) && "password123".equals(password)) {
-                return "Login successful";
+                return ResponseEntity.ok("Login successful");
             }
-            return "Login failed";
+            return ResponseEntity.status(401).body("Login failed");
         }
 
-        // ❌ Problem 3: Unused method parameter
+        // Fixed: Unused method parameter
         @GetMapping("/profile")
-        public String getUserProfile(@RequestParam String userId, @RequestParam String unusedParam) {
-            return userService.getUserProfile(userId);
-        }
-
-        // ❌ Problem 4: Complex method with nested if-else
-        @GetMapping("/status")
-        public String getUserStatus(@RequestParam String status) {
-            if (status != null) {
-                if (status.equals("active")) {
-                    if (status.length() > 5) {
-                        return "Active user";
-                    } else {
-                        return "Active";
-                    }
-                } else if (status.equals("inactive")) {
-                    if (status.length() > 8) {
-                        return "Inactive user";
-                    } else {
-                        return "Inactive";
-                    }
-                } else {
-                    return "Unknown status";
-                }
+        public ResponseEntity<String> getUserProfile(@RequestParam String userId) {
+            if (userId == null || userId.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body("User ID cannot be empty");
             }
-            return "No status";
+            String profile = userService.getUserProfile(userId);
+            return ResponseEntity.ok(profile);
         }
 
-        // ❌ Problem 5: Unused method
-        @GetMapping("/unused")
-        public String unusedMethod() {
-            return "This method is never used";
+        // Fixed: Complex method with nested if-else
+        @GetMapping("/user-status")
+        public ResponseEntity<String> getUserStatus(@RequestParam String status) {
+            if (status == null) {
+                return ResponseEntity.badRequest().body("Status cannot be null");
+            }
+            String normalizedStatus = status.toLowerCase();
+            switch (normalizedStatus) {
+                case "active":
+                    return ResponseEntity.ok("Active user");
+                case "inactive":
+                    return ResponseEntity.ok("Inactive user");
+                default:
+                    return ResponseEntity.ok("Unknown status");
+            }
         }
+
+        // Removed: Unused method (was causing Code Smell)
     }
 

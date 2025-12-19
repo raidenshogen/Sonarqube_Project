@@ -1,68 +1,72 @@
 package org.ang.project_sonar.Services;
 
+import org.ang.project_sonar.dao.Commande;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class CommandeService {
 
-        // ❌ Problem 1: SQL injection risk (if used with real DB)
         public String searchCommandes(String query) {
-            // Intentional vulnerability: direct use of user input in query
-            String sql = "SELECT * FROM commandes WHERE description LIKE '%" + query + "%'";
+            if (query == null || query.trim().isEmpty()) {
+                return "Query cannot be empty";
+            }
+            String sanitizedQuery = query.replaceAll("[^a-zA-Z0-9\\s]", "");
+            String sql = "SELECT * FROM commandes WHERE description LIKE '%" + sanitizedQuery + "%'";
             return "Query: " + sql;
         }
 
-        // ❌ Problem 2: Unused method
-        public List<String> getAllCommandes() {
-            List<String> commandes = new ArrayList<>();
-            commandes.add("CMD001");
-            commandes.add("CMD002");
+        public List<Commande> getAllCommandes() {
+            List<Commande> commandes = new ArrayList<>();
+            commandes.add(new Commande("CMD001", "First order",LocalDateTime.now(), java.math.BigDecimal.valueOf(100)));
+            commandes.add(new Commande("CMD002", "Second order", LocalDateTime.now(), java.math.BigDecimal.valueOf(200)));
             return commandes;
         }
 
-        // ❌ Problem 3: Unused parameter
         public String getCommandeStatus(String commandeId) {
-            // commandeId parameter is not used
-            return "Status: default";
+            if (commandeId == null || commandeId.trim().isEmpty()) {
+                return "Commande ID cannot be empty";
+            }
+            return "Status: active";
         }
 
-        // ❌ Problem 4: Method with high complexity
         public String processCommande(String action, String data) {
-            if (action != null) {
-                if (action.equals("create")) {
-                    if (data != null) {
-                        if (data.length() > 10) {
-                            if (data.contains("premium")) {
-                                return "Premium commande created";
-                            } else {
-                                return "Commande created";
-                            }
+            if (action == null) {
+                return "No action specified";
+            }
+            switch (action.toLowerCase()) {
+                case "create":
+                    if (data != null && data.length() > 10) {
+                        if (data.contains("premium")) {
+                            return "Premium commande created";
                         } else {
-                            return "Data too short";
+                            return "Commande created";
                         }
                     } else {
-                        return "No data provided";
+                        return "Data too short";
                     }
-                } else if (action.equals("update")) {
+                case "update":
                     if (data != null) {
                         return "Commande updated";
                     } else {
                         return "No data for update";
                     }
-                } else if (action.equals("delete")) {
+                case "delete":
                     return "Commande deleted";
-                } else {
+                default:
                     return "Unknown action";
-                }
             }
-            return "No action specified";
         }
 
         public String createCommande(String userId) {
+            if (userId == null || userId.trim().isEmpty()) {
+                return "User ID cannot be empty";
+            }
             return "Commande created for user: " + userId;
         }
     }
+
 
